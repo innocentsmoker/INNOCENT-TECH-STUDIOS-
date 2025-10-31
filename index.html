@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Spotify Clone - Music Streaming & Downloads</title>
+    <title>INNOCENT TECH STUDIOS - Music Streaming</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
             --primary-color: #1db954;
+            --secondary-color: #9c27b0;
             --dark-bg: #121212;
             --darker-bg: #191414;
             --light-text: #ffffff;
@@ -28,18 +29,87 @@
             color: var(--light-text);
             display: flex;
             min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+
+        .bg-shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        .shape-1 {
+            width: 300px;
+            height: 300px;
+            background: var(--primary-color);
+            top: 10%;
+            left: 5%;
+            animation-delay: 0s;
+        }
+
+        .shape-2 {
+            width: 200px;
+            height: 200px;
+            background: var(--secondary-color);
+            top: 60%;
+            left: 80%;
+            animation-delay: 2s;
+        }
+
+        .shape-3 {
+            width: 150px;
+            height: 150px;
+            background: #2196f3;
+            top: 20%;
+            left: 70%;
+            animation-delay: 4s;
+        }
+
+        .shape-4 {
+            width: 250px;
+            height: 250px;
+            background: #ff5722;
+            top: 70%;
+            left: 10%;
+            animation-delay: 6s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            33% {
+                transform: translateY(-20px) rotate(120deg);
+            }
+            66% {
+                transform: translateY(20px) rotate(240deg);
+            }
         }
 
         /* Sidebar Styles */
         .sidebar {
             width: 240px;
-            background-color: var(--darker-bg);
+            background-color: rgba(25, 20, 20, 0.9);
             padding: 24px;
             display: flex;
             flex-direction: column;
             position: fixed;
             height: 100vh;
             overflow-y: auto;
+            z-index: 10;
+            backdrop-filter: blur(10px);
         }
 
         .logo {
@@ -55,8 +125,11 @@
         }
 
         .logo h1 {
-            font-size: 24px;
+            font-size: 20px;
             font-weight: 700;
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .nav-links {
@@ -135,12 +208,14 @@
         }
 
         .search-bar {
-            background-color: var(--light-text);
+            background-color: rgba(255, 255, 255, 0.1);
             border-radius: 50px;
             padding: 10px 20px;
             width: 300px;
             display: flex;
             align-items: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .search-bar input {
@@ -150,6 +225,11 @@
             width: 100%;
             margin-left: 10px;
             font-size: 14px;
+            color: var(--light-text);
+        }
+
+        .search-bar input::placeholder {
+            color: var(--gray-text);
         }
 
         .user-actions {
@@ -158,8 +238,8 @@
         }
 
         .upgrade-btn {
-            background-color: transparent;
-            border: 1px solid var(--light-text);
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border: none;
             color: var(--light-text);
             padding: 8px 20px;
             border-radius: 50px;
@@ -171,6 +251,7 @@
 
         .upgrade-btn:hover {
             transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(29, 185, 84, 0.4);
         }
 
         .user-profile {
@@ -207,19 +288,27 @@
             background-color: var(--card-bg);
             border-radius: 8px;
             padding: 16px;
-            transition: background-color 0.3s;
+            transition: all 0.3s;
             cursor: pointer;
             position: relative;
+            overflow: hidden;
         }
 
         .music-card:hover {
             background-color: var(--hover-bg);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
         }
 
         .music-card img {
             width: 100%;
             border-radius: 4px;
             margin-bottom: 15px;
+            transition: transform 0.3s;
+        }
+
+        .music-card:hover img {
+            transform: scale(1.05);
         }
 
         .music-card h3 {
@@ -277,9 +366,21 @@
         }
 
         .download-btn:hover {
-            border-color: var(--light-text);
-            color: var(--light-text);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
             transform: scale(1.05);
+        }
+
+        .quality-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: var(--primary-color);
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: bold;
         }
 
         /* Recently Played */
@@ -314,12 +415,13 @@
             padding: 16px;
             display: flex;
             align-items: center;
-            transition: background-color 0.3s;
+            transition: all 0.3s;
             cursor: pointer;
         }
 
         .track-card:hover {
             background-color: var(--hover-bg);
+            transform: translateY(-3px);
         }
 
         .track-card img {
@@ -443,7 +545,7 @@
 
         .progress {
             height: 100%;
-            background-color: var(--gray-text);
+            background-color: var(--primary-color);
             border-radius: 2px;
             width: 30%;
         }
@@ -477,7 +579,7 @@
 
         .volume-level {
             height: 100%;
-            background-color: var(--gray-text);
+            background-color: var(--primary-color);
             border-radius: 2px;
             width: 70%;
         }
@@ -565,11 +667,19 @@
     </style>
 </head>
 <body>
+    <!-- Animated Background -->
+    <div class="animated-bg">
+        <div class="bg-shape shape-1"></div>
+        <div class="bg-shape shape-2"></div>
+        <div class="bg-shape shape-3"></div>
+        <div class="bg-shape shape-4"></div>
+    </div>
+
     <!-- Sidebar Navigation -->
     <div class="sidebar">
         <div class="logo">
-            <i class="fab fa-spotify"></i>
-            <h1>Spotify</h1>
+            <i class="fas fa-music"></i>
+            <h1>INNOCENT TECH STUDIOS</h1>
         </div>
         <ul class="nav-links">
             <li class="active"><a href="#"><i class="fas fa-home"></i> <span>Home</span></a></li>
@@ -597,7 +707,7 @@
                 <input type="text" placeholder="Search for songs, artists, or podcasts">
             </div>
             <div class="user-actions">
-                <button class="upgrade-btn">Upgrade</button>
+                <button class="upgrade-btn">Premium</button>
                 <div class="user-profile">
                     <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="User Profile">
                     <span>John Doe</span>
@@ -613,42 +723,42 @@
                     <img src="https://source.unsplash.com/random/100x100/?album,cover,1" alt="Album Cover">
                     <div class="track-info">
                         <h4>Blinding Lights</h4>
-                        <p>The Weeknd</p>
+                        <p>The Weeknd • FLAC</p>
                     </div>
                 </div>
                 <div class="track-card">
                     <img src="https://source.unsplash.com/random/100x100/?album,cover,2" alt="Album Cover">
                     <div class="track-info">
                         <h4>Save Your Tears</h4>
-                        <p>The Weeknd</p>
+                        <p>The Weeknd • 320kbps</p>
                     </div>
                 </div>
                 <div class="track-card">
                     <img src="https://source.unsplash.com/random/100x100/?album,cover,3" alt="Album Cover">
                     <div class="track-info">
                         <h4>Levitating</h4>
-                        <p>Dua Lipa</p>
+                        <p>Dua Lipa • FLAC</p>
                     </div>
                 </div>
                 <div class="track-card">
                     <img src="https://source.unsplash.com/random/100x100/?album,cover,4" alt="Album Cover">
                     <div class="track-info">
                         <h4>Stay</h4>
-                        <p>The Kid LAROI, Justin Bieber</p>
+                        <p>The Kid LAROI, Justin Bieber • 320kbps</p>
                     </div>
                 </div>
                 <div class="track-card">
                     <img src="https://source.unsplash.com/random/100x100/?album,cover,5" alt="Album Cover">
                     <div class="track-info">
                         <h4>Good 4 U</h4>
-                        <p>Olivia Rodrigo</p>
+                        <p>Olivia Rodrigo • FLAC</p>
                     </div>
                 </div>
                 <div class="track-card">
                     <img src="https://source.unsplash.com/random/100x100/?album,cover,6" alt="Album Cover">
                     <div class="track-info">
                         <h4>Industry Baby</h4>
-                        <p>Lil Nas X</p>
+                        <p>Lil Nas X • 320kbps</p>
                     </div>
                 </div>
             </div>
@@ -660,6 +770,7 @@
             <div class="music-grid">
                 <div class="music-card">
                     <img src="https://source.unsplash.com/random/300x300/?album,cover,7" alt="Album Cover">
+                    <div class="quality-badge">FLAC</div>
                     <h3>Daily Mix 1</h3>
                     <p>Your personal mix of The Weeknd, Dua Lipa and more</p>
                     <div class="play-btn">
@@ -669,6 +780,7 @@
                 </div>
                 <div class="music-card">
                     <img src="https://source.unsplash.com/random/300x300/?album,cover,8" alt="Album Cover">
+                    <div class="quality-badge">320kbps</div>
                     <h3>Discover Weekly</h3>
                     <p>Your weekly mixtape of fresh music</p>
                     <div class="play-btn">
@@ -678,6 +790,7 @@
                 </div>
                 <div class="music-card">
                     <img src="https://source.unsplash.com/random/300x300/?album,cover,9" alt="Album Cover">
+                    <div class="quality-badge">FLAC</div>
                     <h3>Release Radar</h3>
                     <p>Catch all the latest music from artists you follow</p>
                     <div class="play-btn">
@@ -687,6 +800,7 @@
                 </div>
                 <div class="music-card">
                     <img src="https://source.unsplash.com/random/300x300/?album,cover,10" alt="Album Cover">
+                    <div class="quality-badge">320kbps</div>
                     <h3>Chill Hits</h3>
                     <p>Kick back to the best new and recent chill hits</p>
                     <div class="play-btn">
@@ -696,6 +810,7 @@
                 </div>
                 <div class="music-card">
                     <img src="https://source.unsplash.com/random/300x300/?album,cover,11" alt="Album Cover">
+                    <div class="quality-badge">FLAC</div>
                     <h3>Rock Classics</h3>
                     <p>Rock legends & epic songs that continue to inspire</p>
                     <div class="play-btn">
@@ -705,6 +820,7 @@
                 </div>
                 <div class="music-card">
                     <img src="https://source.unsplash.com/random/300x300/?album,cover,12" alt="Album Cover">
+                    <div class="quality-badge">320kbps</div>
                     <h3>Mood Booster</h3>
                     <p>Get happy with today's dose of feel-good songs</p>
                     <div class="play-btn">
@@ -721,6 +837,7 @@
             <div class="music-grid">
                 <div class="music-card">
                     <img src="https://source.unsplash.com/random/300x300/?album,cover,13" alt="Album Cover">
+                    <div class="quality-badge">FLAC</div>
                     <h3>Future Nostalgia</h3>
                     <p>Dua Lipa</p>
                     <div class="play-btn">
@@ -730,6 +847,7 @@
                 </div>
                 <div class="music-card">
                     <img src="https://source.unsplash.com/random/300x300/?album,cover,14" alt="Album Cover">
+                    <div class="quality-badge">FLAC</div>
                     <h3>After Hours</h3>
                     <p>The Weeknd</p>
                     <div class="play-btn">
@@ -739,6 +857,7 @@
                 </div>
                 <div class="music-card">
                     <img src="https://source.unsplash.com/random/300x300/?album,cover,15" alt="Album Cover">
+                    <div class="quality-badge">320kbps</div>
                     <h3>SOUR</h3>
                     <p>Olivia Rodrigo</p>
                     <div class="play-btn">
@@ -748,6 +867,7 @@
                 </div>
                 <div class="music-card">
                     <img src="https://source.unsplash.com/random/300x300/?album,cover,16" alt="Album Cover">
+                    <div class="quality-badge">FLAC</div>
                     <h3>Fine Line</h3>
                     <p>Harry Styles</p>
                     <div class="play-btn">
@@ -765,7 +885,7 @@
             <img src="https://source.unsplash.com/random/100x100/?album,cover,17" alt="Now Playing">
             <div class="track-details">
                 <h4>Blinding Lights</h4>
-                <p>The Weeknd</p>
+                <p>The Weeknd • FLAC</p>
             </div>
         </div>
         <div class="controls">
@@ -795,7 +915,7 @@
     </div>
 
     <script>
-        // Basic player functionality
+        // Enhanced player functionality
         document.addEventListener('DOMContentLoaded', function() {
             const playButtons = document.querySelectorAll('.play-btn, .play-pause');
             const downloadButtons = document.querySelectorAll('.download-btn');
@@ -835,7 +955,11 @@
             downloadButtons.forEach(button => {
                 button.addEventListener('click', function(e) {
                     e.stopPropagation();
-                    alert('Download started! This is a demo - in a real app, the download would begin.');
+                    const card = this.closest('.music-card');
+                    const title = card.querySelector('h3').textContent;
+                    const quality = card.querySelector('.quality-badge').textContent;
+                    
+                    alert(`Downloading "${title}" in ${quality} quality! This is a demo - in a real app, the download would begin.`);
                 });
             });
             
@@ -856,6 +980,12 @@
                     const playIcon = document.querySelector('.play-pause i');
                     playIcon.classList.remove('fa-play');
                     playIcon.classList.add('fa-pause');
+                    
+                    // Show quality info
+                    const qualityBadge = this.querySelector('.quality-badge');
+                    if (qualityBadge) {
+                        document.querySelector('.track-details p').textContent = artist + ' • ' + qualityBadge.textContent;
+                    }
                 });
             });
             
